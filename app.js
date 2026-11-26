@@ -54,6 +54,11 @@ const ICON = {
   check: SVG('<path d="M4.5 12.5l5 5 10-11"/>', ' stroke-width="2.8"'),
   house: SVG('<path d="M4 11l8-6.5 8 6.5M6.5 9.5V20h11V9.5M10 20v-5.5h4V20"/>'),
   city: SVG('<path d="M3.5 20.5h17M5 20.5V9l5-3v14.5M10 20.5V4h6v16.5M16 20.5V11h3.5v9.5"/><path d="M12.5 7.5h1M12.5 10.5h1M12.5 13.5h1"/>'),
+  phone: SVG('<rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M10.5 18.5h3"/>'),
+  share: SVG('<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H6v10h12v-10h-2.5"/>'),
+  more: SVG('<circle cx="12" cy="5.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="18.5" r="1.3" fill="currentColor"/>'),
+  dots: SVG('<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>'),
+  addHome: SVG('<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8.5v7M8.5 12h7"/>'),
   calendar: SVG('<rect x="4" y="5.5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'),
 };
 const ico = name => ICON[name] || '';
@@ -197,7 +202,12 @@ const gh = {
       },
     });
   },
-  fail(r) { const e = new Error(r.status === 401 ? 'jeton refusé' : `GitHub ${r.status}`); e.status = r.status; return e; },
+  fail(r, write = false) {
+    const msg = r.status === 401 ? 'jeton refusé'
+      : (r.status === 403 || (write && r.status === 404)) ? 'le jeton n’a pas le droit d’écrire dans ce dépôt'
+      : `GitHub ${r.status}`;
+    const e = new Error(msg); e.status = r.status; e.noWrite = r.status === 403 || (write && r.status === 404); return e;
+  },
   async getFile(p) {
     const c = this.cfg();
     const r = await this.api(`${this.path(p)}?ref=${encodeURIComponent(c.branch || 'main')}`);
@@ -208,7 +218,7 @@ const gh = {
   async putFile(p, b64, message, sha) {
     const c = this.cfg();
     const r = await this.api(this.path(p), { method: 'PUT', body: JSON.stringify({ message, content: b64, branch: c.branch || 'main', ...(sha ? { sha } : {}) }) });
-    if (!r.ok) throw this.fail(r);
+    if (!r.ok) throw this.fail(r, true);
     return r.json();
   },
   async deleteFile(p, message) {
@@ -299,7 +309,9 @@ const SYNC_TEXT = {
   error: 'Échec de l’envoi vers GitHub',
 };
 function setSync(s, detail = '') {
+  if (s === state.sync && !detail) detail = state.syncDetail || '';
   state.sync = s;
+  state.syncDetail = detail;
   const b = $('#btnSync');
   b.dataset.state = s;
   const txt = SYNC_TEXT[s] + (detail ? ` (${detail})` : '');
@@ -320,9 +332,10 @@ function persist(action) {
 }
 
 async function push() {
-  if (!gh.ready()) return;
-  if (pushing) { pushAgain = true; return; }
+  if (!gh.ready()) return false;
+  if (pushing) { pushAgain = true; return false; }
   pushing = true;
+  let ok = false;
   setSync('syncing');
   try {
     // 1. Photos en attente
@@ -356,6 +369,7 @@ async function push() {
         state.lastAction = '';
         renderAll();
         setSync('ok');
+        ok = true;
         break;
       } catch (e) {
         if ((e.status === 409 || e.status === 422) && attempt < 2) continue;
@@ -365,11 +379,13 @@ async function push() {
   } catch (e) {
     console.error(e);
     setSync('error', e.message);
-    if (e.status === 401) toast('GitHub refuse le jeton : va dans les coulisses (le nuage)');
+    if (e.status === 401) toast('GitHub refuse le jeton : va dans les coulisses (le nuage)', 6000);
+    else if (e.noWrite) toast('Le jeton n’a pas accès au dépôt. Sur GitHub, modifie-le : Repository access › lesptitesadresses, et Contents › Read and write.', 10000);
   } finally {
     pushing = false;
     if (pushAgain) { pushAgain = false; push(); }
   }
+  return ok;
 }
 
 async function pull() {
@@ -1496,9 +1512,10 @@ async function saveSettings() {
     if (j.permissions && j.permissions.push === false) throw new Error('Ce jeton ne peut pas écrire dans le dépôt');
     lsSet(LS.gh, cfg);
     $('#settings').hidden = true;
-    toast('Relié à GitHub ! We’re all in this together');
-    if (lsGet(LS.pending, false) || lsGet(LS.queue, []).length) push();
-    else if (await pull()) setSync('ok');
+    let ok;
+    if (lsGet(LS.pending, false) || lsGet(LS.queue, []).length) { toast('Envoi vers GitHub…'); ok = await push(); }
+    else if ((ok = await pull())) setSync('ok');
+    if (ok) toast('Relié à GitHub, tout est enregistré ! We’re all in this together', 4000);
   } catch (e) {
     toast(e.message || 'Connexion impossible', 4000);
   } finally {
@@ -1508,7 +1525,7 @@ async function saveSettings() {
 }
 async function syncNow() {
   $('#settings').hidden = true;
-  if (lsGet(LS.pending, false) || lsGet(LS.queue, []).length) await push();
+  if (lsGet(LS.pending, false) || lsGet(LS.queue, []).length) { if (await push()) toast('Envoyé sur GitHub ✓'); }
   else if (await pull()) { setSync('ok'); toast('À jour ✓'); }
   else setSync('error', 'lecture impossible');
 }
@@ -1641,6 +1658,7 @@ function bindUI() {
     }
     if (e.key !== 'Escape') return;
     if (!$('#confirm').hidden) return $('#confirmNo').click();
+    if (!$('#install').hidden) return void ($('#install').hidden = true);
     if (!$('#settings').hidden) return void ($('#settings').hidden = true);
     if (state.relocating) return stopRelocate();
     if (state.sheet) return closeSheet();
@@ -1649,10 +1667,95 @@ function bindUI() {
   window.addEventListener('online', () => { if (gh.ready() && lsGet(LS.pending, false)) push(); });
 }
 
+// ---------- Écran d'accueil ----------
+let installEvt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = () => /Android/i.test(navigator.userAgent);
+const isInApp = () => /Instagram|FBAN|FBAV|FB_IAB|Snapchat|WhatsApp|Line\/|GSA\//i.test(navigator.userAgent);
+
+const step = (icon, html) => `<li><span class="install__ico">${ico(icon)}</span><span>${html}</span></li>`;
+
+function renderInstall() {
+  const body = $('#installBody');
+  if (!body) return;
+  if (isStandalone()) {
+    body.innerHTML = `<p class="install__done">${ico('check')} C’est fait : Fabulous est déjà sur ton écran d’accueil.</p>
+      <div class="row row--end"><button class="btn btn--primary" data-close-install type="button">Super</button></div>`;
+    return;
+  }
+  const oneTap = installEvt ? `
+    <button class="btn btn--primary btn--big" id="installNow" type="button">${ico('phone')} Installer Fabulous</button>
+    <p class="install__or">ou à la main :</p>` : '';
+  let steps;
+  if (isIOS()) {
+    steps = `<ol class="install__steps">
+      ${step('share', 'Touche <b>Partager</b>. Sur les iPhone récents, il se trouve dans le menu <b>⋯</b> à côté de l’adresse.')}
+      ${step('addHome', 'Choisis <b>Sur l’écran d’accueil</b> (fais défiler la liste si besoin).')}
+      ${step('check', 'Touche <b>Ajouter</b>. L’icône Fabulous apparaît avec tes applis.')}
+    </ol>${isInApp() ? '<p class="hint">Tu es dans une autre appli : ouvre d’abord ce lien dans Safari.</p>' : ''}`;
+  } else if (isAndroid()) {
+    steps = `<ol class="install__steps">
+      ${step('more', 'Ouvre le menu <b>⋮</b> du navigateur, en haut à droite.')}
+      ${step('addHome', 'Choisis <b>Installer l’appli</b> ou <b>Ajouter à l’écran d’accueil</b>.')}
+      ${step('check', 'Confirme. L’icône Fabulous apparaît avec tes applis.')}
+    </ol>${isInApp() ? '<p class="hint">Tu es dans une autre appli : ouvre d’abord ce lien dans Chrome.</p>' : ''}`;
+  } else {
+    steps = `<ol class="install__steps">
+      ${step('phone', 'Ouvre ce lien sur ton téléphone (scanne le QR code « Ajouter à mon téléphone »).')}
+      ${step('addHome', 'Sur ordinateur, Chrome et Edge proposent aussi l’icône d’installation au bout de la barre d’adresse.')}
+    </ol>`;
+  }
+  body.innerHTML = oneTap + steps;
+  const b = $('#installNow');
+  if (b) b.addEventListener('click', async () => {
+    const evt = installEvt;
+    installEvt = null;
+    evt.prompt();
+    const { outcome } = await evt.userChoice.catch(() => ({}));
+    if (outcome === 'accepted') $('#install').hidden = true;
+    else renderInstall();
+  });
+}
+
+function openInstall() {
+  $('#settings').hidden = true;
+  renderInstall();
+  $('#install').hidden = false;
+}
+
+function initInstall() {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) {
+    navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service worker', e));
+  }
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    installEvt = e;
+    if (!$('#install').hidden) renderInstall();
+  });
+  window.addEventListener('appinstalled', () => {
+    installEvt = null;
+    $('#install').hidden = true;
+    toast('Fabulous est sur ton écran d’accueil ★', 4000);
+  });
+  $('#btnInstall').addEventListener('click', openInstall);
+  $('#installBody').addEventListener('click', e => { if (e.target.closest('[data-close-install]')) $('#install').hidden = true; });
+  $('#install').addEventListener('click', e => { if (e.target.id === 'install') $('#install').hidden = true; });
+  // Lien du QR code « Ajouter à mon téléphone » : …/?installer
+  const params = new URLSearchParams(location.search);
+  if (params.has('installer')) {
+    params.delete('installer');
+    const q = params.toString();
+    history.replaceState(null, '', location.pathname + (q ? `?${q}` : '') + location.hash);
+    openInstall();
+  }
+}
+
 // ---------- Démarrage ----------
 async function boot() {
   initMap();
   bindUI();
+  initInstall();
   const local = lsGet(LS.data, null);
   const pending = lsGet(LS.pending, false);
   let remote = null;

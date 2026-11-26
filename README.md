@@ -10,6 +10,14 @@ Dans le dépôt : **Add file › Upload files**, glisse les fichiers (ils resten
 
 Ne remplace pas `lieux.json` par une ancienne copie : c'est là que sont enregistrés tes lieux.
 
+## Sur le téléphone
+
+- Lien direct : <https://luchau27.github.io/lesptitesadresses/>
+- Lien qui ouvre le guide « Ajouter à l'écran d'accueil » : <https://luchau27.github.io/lesptitesadresses/?installer>
+  (c'est ce lien qui est dans le QR code « Ajouter à mon téléphone »). Le guide est aussi dans le nuage › « Sur mon écran d'accueil ».
+- Sur Android avec Chrome, un bouton « Installer Fabulous » apparaît dans le guide dès que Chrome l'autorise (après un premier passage d'une trentaine de secondes sur le site). Sur iPhone, Apple impose de passer par le bouton Partager : le guide montre les trois gestes.
+- `sw.js` permet l'installation et garde une copie du site pour l'ouvrir sans connexion (le fond de carte, lui, a besoin d'internet).
+
 ## Enregistrer les ajouts et les photos dans GitHub
 
 Sans réglage, ce que tu ajoutes reste sur l'appareil où tu l'as fait. Pour que tout soit enregistré dans le dépôt et visible partout :
