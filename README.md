@@ -5,7 +5,7 @@ La carte de nos restos et glaciers préférés, notés sur 100. East High editio
 ## Mettre le site en ligne (une seule fois)
 
 1. Sur GitHub, crée un dépôt **public**, par exemple `fabulous`.
-2. Dans le dépôt : **Add file › Upload files**, glisse **tout le contenu** de ce dossier (y compris les dossiers `css`, `js`, `data`, `lib`, `fonts`, `photos`), puis **Commit changes**.
+2. Dans le dépôt : **Add file › Upload files**, glisse tous les fichiers (ils restent tous à la racine du dépôt), puis **Commit changes**.
 3. **Settings › Pages** : Source = *Deploy from a branch*, Branch = `main`, dossier `/ (root)`, puis **Save**.
 4. Une à deux minutes plus tard, le site est en ligne sur `https://TON-PSEUDO.github.io/fabulous/`.
 
@@ -26,7 +26,7 @@ Sans réglage, ce que tu ajoutes reste sur l'appareil où tu l'as fait. Pour que
 La pastille du nuage indique l'état : verte = tout est enregistré sur GitHub, jaune = envoi en cours, rose = sur cet appareil seulement, rouge = problème.
 
 Ensuite, chaque ajout, note, date ou photo crée automatiquement un petit commit dans le dépôt
-(`data/lieux.json` pour la liste, `photos/` pour les souvenirs, compressés à environ 300 Ko).
+(`lieux.json` pour la liste, dossier `photos/` créé automatiquement pour les souvenirs, compressés à environ 300 Ko).
 
 ## Utilisation
 
@@ -48,9 +48,9 @@ Paliers de notes : 95+ Breaking Free 🌟 · 85+ Fabulous ✨ · 75+ Bop to the 
 
 ## Personnaliser
 
-- Couleurs : début de `css/style.css` (variables `--p50` à `--p800`).
-- Noms et seuils des paliers : `TIERS` au début de `js/app.js`.
-- Ajouter des lieux à la main : `data/lieux.json`. Seuls `type` (`resto` ou `glacier`), `nom` et `note` sont nécessaires ; `ville` ou `adresse` aident au placement automatique.
+- Couleurs : début de `style.css` (variables `--p50` à `--p800`).
+- Noms et seuils des paliers : `TIERS` au début de `app.js`.
+- Ajouter des lieux à la main : `lieux.json`. Seuls `type` (`resto` ou `glacier`), `nom` et `note` sont nécessaires ; `ville` ou `adresse` aident au placement automatique.
 
 ```json
 { "type": "glacier", "nom": "Mon glacier", "ville": "Marseille", "note": 88 }

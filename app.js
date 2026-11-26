@@ -7,7 +7,7 @@
 'use strict';
 
 // ---------- Réglages ----------
-const DATA_PATH = 'data/lieux.json';
+const DATA_PATH = 'lieux.json';
 const TILE_URL = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
 const TILE_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>';
 const PHOTON = 'https://photon.komoot.io';
@@ -460,6 +460,7 @@ function photonToItem(f) {
     ville, lat, lng, poi,
     kind: poi ? kindOf(p.osm_value, p.name) : null,
     icon: poi ? null : place ? '🏙️' : '🏠',
+    hn: !!p.housenumber,
   };
 }
 function nominatimToItem(r) {
@@ -1223,15 +1224,27 @@ async function autoPlaceAll() {
   for (const [i, p] of list.entries()) {
     status.textContent = `Recherche ${i + 1}/${list.length} : ${p.nom}…`;
     try {
-      let res = await geocode([p.nom, p.adresse, p.ville].filter(Boolean).join(' '), undefined, false);
-      if (!res.length && (p.adresse || p.ville)) res = await geocode([p.adresse, p.ville].filter(Boolean).join(' '), undefined, false);
-      const best = res.find(r => r.kind === p.type) || res.find(r => r.poi) || res[0];
+      // 1. l'adresse (précise au numéro près), 2. le nom du lieu dans sa ville
+      let byAddr = null;
+      if (p.adresse) {
+        const q = /\b\d{5}\b/.test(p.adresse) || !p.ville ? p.adresse : `${p.adresse}, ${p.ville}`;
+        byAddr = (await geocode(q, undefined, false))[0] || null;
+        await sleep(250);
+      }
+      const res = await geocode([p.nom, p.ville].filter(Boolean).join(' '), undefined, false);
+      const poi = res.find(r => r.kind === p.type) || res.find(r => r.poi);
+      let best, sure = false;
+      if (byAddr) {
+        const near = poi && map.distance([poi.lat, poi.lng], [byAddr.lat, byAddr.lng]) < 250;
+        best = near ? poi : byAddr;
+        sure = near || byAddr.hn;          // le lieu lui-même, ou l'adresse au numéro près
+      } else best = poi || res[0];
       if (best) {
         p.lat = best.lat;
         p.lng = best.lng;
         if (!p.adresse) p.adresse = best.adresse;
         if (!p.ville) p.ville = best.ville;
-        p.aVerifier = true;
+        p.aVerifier = !sure;
         touch(p);
         ok++;
       }
@@ -1241,7 +1254,8 @@ async function autoPlaceAll() {
   if (ok) persist(`📍 Placement automatique (${ok})`);
   renderAll();
   fitAll();
-  toast(ok ? `${plural(ok, 'lieu placé', 'lieux placés')} : vérifie ceux en pointillés 👀` : 'Rien trouvé automatiquement 😿', 4000);
+  const doubt = list.filter(p => p.aVerifier).length;
+  toast(ok ? `${plural(ok, 'lieu placé', 'lieux placés')}${doubt ? ` · ${doubt} en pointillés à vérifier 👀` : ' ✨'}` : 'Rien trouvé automatiquement 😿', 5000);
   if (state.places.some(p => !hasCoords(p))) openToPlace(); else closeSheet();
 }
 
@@ -1522,6 +1536,7 @@ async function boot() {
 
   const id = decodeURIComponent(location.hash.slice(1));
   if (id && getPlace(id)) openPlace(id);
+  else if (state.places.length && !state.places.some(hasCoords)) openToPlace();
 }
 
 boot();
