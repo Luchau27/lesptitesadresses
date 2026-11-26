@@ -3,84 +3,84 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Fabulous · restos & glaciers</title>
-  <meta name="description" content="Nos restos et nos glaciers préférés, notés sur 100. East High edition.">
-  <meta name="theme-color" content="#ff78b6">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icon-180.png">
+  <title>Fabulous · les p'tites adresses</title>
+  <meta name="description" content="Nos restos et nos glaciers préférés, notés sur 100.">
+  <meta name="theme-color" content="#c9356b">
+  <link rel="icon" href="icon.svg?v=4" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png?v=4">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="leaflet.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <div id="map" class="map" aria-label="Carte des adresses"></div>
 
-  <!-- Barre du haut -->
+  <!-- Bandeau -->
   <header class="topbar">
-    <div class="brand">
-      <span class="brand__logo">Fabulous</span>
-      <span class="brand__sub">restos &amp; glaciers · <em>East High edition</em></span>
-    </div>
+    <a class="brand" href="./" aria-label="Fabulous, accueil">
+      <span class="marquee"><span class="marquee__txt">Fabulous</span></span>
+      <span class="brand__sub">les p'tites adresses</span>
+    </a>
     <nav class="filters" aria-label="Filtrer les lieux">
-      <button class="chip is-active" data-filter="tout" aria-pressed="true">✨ Tout <b data-count="tout">0</b></button>
-      <button class="chip" data-filter="resto" aria-pressed="false">🍽️ Restos <b data-count="resto">0</b></button>
-      <button class="chip" data-filter="glacier" aria-pressed="false">🍦 Glaciers <b data-count="glacier">0</b></button>
-      <button class="chip chip--warn" id="btnToPlace" hidden>📍 <span></span></button>
+      <button class="tab is-active" data-filter="tout" aria-pressed="true" data-ico="star">Tout <b data-count="tout">0</b></button>
+      <button class="tab" data-filter="resto" aria-pressed="false" data-ico="resto">Restos <b data-count="resto">0</b></button>
+      <button class="tab" data-filter="glacier" aria-pressed="false" data-ico="glacier">Glaciers <b data-count="glacier">0</b></button>
+      <button class="tab tab--warn" id="btnToPlace" data-ico="pin" hidden><span></span></button>
     </nav>
     <div class="tools">
-      <button class="icon-btn" id="btnRank" title="Le classement" aria-label="Voir le classement">🏆</button>
-      <button class="icon-btn icon-btn--sync" id="btnSync" title="Coulisses" aria-label="Enregistrement et réglages">☁️<i class="dot"></i></button>
+      <button class="icon-btn" id="btnRank" title="Le classement" aria-label="Voir le classement" data-ico="trophy"></button>
+      <button class="icon-btn icon-btn--sync" id="btnSync" title="Coulisses" aria-label="Enregistrement et réglages" data-ico="cloud"><i class="dot"></i></button>
     </div>
   </header>
 
   <!-- Boutons flottants -->
-  <button class="locate" id="btnLocate" title="Me localiser" aria-label="Me localiser"><span>◎</span></button>
-  <button class="fab" id="btnAdd" aria-label="Ajouter une adresse"><span class="fab__plus">+</span><span class="fab__label">Ajouter une adresse</span></button>
+  <button class="locate" id="btnLocate" title="Me localiser" aria-label="Me localiser" data-ico="locate"></button>
+  <button class="fab" id="btnAdd" aria-label="Ajouter une adresse"><span class="fab__plus" data-ico="plus"></span><span class="fab__label">Ajouter une adresse</span></button>
 
   <!-- État vide -->
   <div class="empty" id="empty" hidden>
     <div class="empty__card">
-      <div class="empty__emoji">🏀</div>
-      <h2>Get'cha head in the game !</h2>
+      <span class="marquee marquee--small"><span class="marquee__txt">Get'cha head in the game</span></span>
       <p>Aucune adresse pour l'instant. Ajoute ton premier resto ou ton premier glacier.</p>
-      <button class="btn btn--primary" data-action="add">+ Ajouter une adresse</button>
+      <button class="btn btn--primary" data-action="add">Ajouter une adresse</button>
     </div>
   </div>
 
   <!-- Panneau : ajout / fiche d'un lieu -->
   <aside class="sheet" id="sheet" aria-hidden="true">
     <div class="sheet__grab" aria-hidden="true"></div>
-    <button class="sheet__close" data-close="sheet" aria-label="Fermer">×</button>
+    <button class="close-btn" data-close="sheet" aria-label="Fermer" data-ico="x"></button>
     <div class="sheet__body" id="sheetBody"></div>
   </aside>
 
   <!-- Panneau : classement -->
   <aside class="drawer" id="rank" aria-hidden="true">
     <div class="sheet__grab" aria-hidden="true"></div>
-    <button class="sheet__close" data-close="rank" aria-label="Fermer">×</button>
+    <button class="close-btn" data-close="rank" aria-label="Fermer" data-ico="x"></button>
     <div class="drawer__head">
-      <h2>Le classement d'East High</h2>
-      <p>Le top des Wildcats 🏆</p>
+      <h2 class="ribbon">Le top d'East High</h2>
+      <p class="hand">le classement des Wildcats</p>
     </div>
     <div class="seg seg--small" id="rankTabs">
-      <button data-rank="resto" class="is-active">🍽️ Restos</button>
-      <button data-rank="glacier">🍦 Glaciers</button>
-      <button data-rank="tout">✨ Tout</button>
+      <button data-rank="resto" class="is-active" data-ico="resto">Restos</button>
+      <button data-rank="glacier" data-ico="glacier">Glaciers</button>
+      <button data-rank="tout" data-ico="star">Tout</button>
     </div>
     <ol class="rank-list" id="rankList"></ol>
-    <p class="drawer__foot">We're all in this together 💗</p>
+    <p class="drawer__foot">We're all in this together ♥</p>
   </aside>
 
   <!-- Coulisses : enregistrement GitHub -->
   <div class="modal" id="settings" hidden>
     <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-      <button class="sheet__close" data-close="settings" aria-label="Fermer">×</button>
-      <h2 id="settingsTitle">Les coulisses 🎭</h2>
+      <button class="close-btn" data-close="settings" aria-label="Fermer" data-ico="x"></button>
+      <h2 id="settingsTitle" class="title">Les coulisses</h2>
       <p class="status-line" id="syncStatus"></p>
       <p class="muted">Pour que tes ajouts et tes photos soient enregistrés dans ton dépôt GitHub (et visibles depuis tous tes appareils), colle ici un jeton GitHub. Sans jeton, tout reste sur cet appareil.</p>
       <div class="grid2">
         <label class="field"><span>Compte GitHub</span><input id="ghOwner" autocomplete="off" spellcheck="false" placeholder="ton-pseudo"></label>
-        <label class="field"><span>Dépôt</span><input id="ghRepo" autocomplete="off" spellcheck="false" placeholder="fabulous"></label>
+        <label class="field"><span>Dépôt</span><input id="ghRepo" autocomplete="off" spellcheck="false" placeholder="lesptitesadresses"></label>
       </div>
       <div class="grid2">
         <label class="field"><span>Branche</span><input id="ghBranch" autocomplete="off" spellcheck="false" placeholder="main"></label>
@@ -94,19 +94,19 @@
       </div>
       <hr>
       <div class="row">
-        <button class="btn btn--small" id="btnExport">⬇️ Exporter les lieux (JSON)</button>
-        <label class="btn btn--small">⬆️ Importer un JSON<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+        <button class="btn btn--small" id="btnExport">Exporter les lieux (JSON)</button>
+        <label class="btn btn--small">Importer un JSON<input type="file" id="importFile" accept="application/json,.json" hidden></label>
       </div>
     </div>
   </div>
 
   <!-- Visionneuse de photos -->
   <div class="lightbox" id="lightbox" hidden>
-    <button class="lb__close" data-close="lightbox" aria-label="Fermer">×</button>
+    <button class="close-btn close-btn--light" data-close="lightbox" aria-label="Fermer" data-ico="x"></button>
     <button class="lb__nav lb__prev" aria-label="Photo précédente">‹</button>
     <figure class="lb__fig"><img class="lb__img" alt="Photo souvenir"><figcaption class="lb__cap"></figcaption></figure>
     <button class="lb__nav lb__next" aria-label="Photo suivante">›</button>
-    <button class="lb__del btn btn--small btn--ghost-light">Retirer cette photo</button>
+    <button class="lb__del btn btn--small">Retirer cette photo</button>
   </div>
 
   <!-- Confirmation -->
@@ -123,6 +123,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="leaflet.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

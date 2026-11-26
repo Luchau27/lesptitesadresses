@@ -14,24 +14,49 @@ const TILE_SOURCES = [
   { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', opts: { maxZoom: 19, attribution: OSM_ATTR } },
   { url: 'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', opts: { subdomains: 'abc', maxZoom: 19, attribution: OSM_ATTR + ' · OSM France' } },
 ];
-const PHOTON = 'https://photon.komoot.io';
-const NOMINATIM = 'https://nominatim.openstreetmap.org';
+const PHOTON = 'https://photon.komoot.io';               // lieux par leur nom (OpenStreetMap)
+const GEOPF = 'https://data.geopf.fr/geocodage';          // adresses (Base Adresse Nationale, IGN)
+const NOMINATIM = 'https://nominatim.openstreetmap.org';  // secours, 1 requête/s max
 const DEFAULT_VIEW = { center: [46.6, 2.4], zoom: 6 };
 const COMPACT_BELOW_ZOOM = 13;
 const DEFAULT_NOTE = 75;
 
 const TYPES = {
-  resto:   { emoji: '🍽️', label: 'Resto',   plural: 'restos' },
-  glacier: { emoji: '🍦', label: 'Glacier', plural: 'glaciers' },
+  resto:   { label: 'Resto',   plural: 'restos' },
+  glacier: { label: 'Glacier', plural: 'glaciers' },
 };
 const TIERS = [
-  { min: 95, label: 'Breaking Free',            emoji: '🌟', hint: 'Le sommet absolu' },
-  { min: 85, label: 'Fabulous',                 emoji: '✨', hint: 'Validé par Sharpay' },
-  { min: 75, label: 'Bop to the Top',           emoji: '💃', hint: 'Très, très bon' },
-  { min: 65, label: "Get'cha Head in the Game", emoji: '🏀', hint: 'Solide, on y retourne' },
-  { min: 50, label: 'Stick to the Status Quo',  emoji: '😐', hint: 'Correct, sans plus' },
-  { min: 0,  label: 'Gotta Go My Own Way',      emoji: '💔', hint: 'On ne reviendra pas' },
+  { min: 95, label: 'Breaking Free',            hint: 'Le sommet absolu' },
+  { min: 85, label: 'Fabulous',                 hint: 'Validé par Sharpay' },
+  { min: 75, label: 'Bop to the Top',           hint: 'Très, très bon' },
+  { min: 65, label: "Get'cha Head in the Game", hint: 'Solide, on y retourne' },
+  { min: 50, label: 'Stick to the Status Quo',  hint: 'Correct, sans plus' },
+  { min: 0,  label: 'Gotta Go My Own Way',      hint: 'On ne reviendra pas' },
 ];
+
+// ---------- Pictos dessinés ----------
+const SVG = (d, extra = '') => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
+const ICON = {
+  resto: SVG('<path d="M7 3v8M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17.5 3c-2 1.8-2.6 6-1.2 9.2h1.9V21"/>'),
+  glacier: SVG('<path d="M6.3 10.6C5.4 6.6 8.3 3.5 12 3.5s6.6 3.1 5.7 7.1"/><path d="M5.6 10.6h12.8"/><path d="M7 11l5 10 5-10"/><path d="M9.2 13.5l4.6 3.6M14.8 13.5l-4.6 3.6"/>'),
+  star: SVG('<path d="M12 3.2l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6-4.5-4.1 6-.7z"/>'),
+  trophy: SVG('<path d="M8 4h8v5.5a4 4 0 0 1-8 0z"/><path d="M8 6H5.2a3 3 0 0 0 3 4.2M16 6h2.8a3 3 0 0 1-3 4.2"/><path d="M12 13.5V17M8.5 20.5h7M10 17h4v3.5h-4z"/>'),
+  cloud: SVG('<path d="M7.2 18.5h10a4.2 4.2 0 0 0 .4-8.4 5.8 5.8 0 0 0-11.1 1.6 3.4 3.4 0 0 0 .7 6.8z"/>'),
+  plus: SVG('<path d="M12 5v14M5 12h14"/>', ' stroke-width="3"'),
+  locate: SVG('<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>'),
+  camera: SVG('<path d="M4 8.5h3.2L9 6h6l1.8 2.5H20v10.5H4z"/><circle cx="12" cy="13.5" r="3.3"/>'),
+  pin: SVG('<path d="M12 21.5s-6.5-5.6-6.5-11.3a6.5 6.5 0 0 1 13 0c0 5.7-6.5 11.3-6.5 11.3z"/><circle cx="12" cy="10.2" r="2.4"/>'),
+  map: SVG('<path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/>'),
+  swap: SVG('<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>'),
+  trash: SVG('<path d="M4.5 6.5h15M9.5 6.5V4h5v2.5M6.5 6.5l1 14h9l1-14M10 10.5v6.5M14 10.5v6.5"/>'),
+  x: SVG('<path d="M6 6l12 12M18 6L6 18"/>', ' stroke-width="2.8"'),
+  search: SVG('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>'),
+  check: SVG('<path d="M4.5 12.5l5 5 10-11"/>', ' stroke-width="2.8"'),
+  house: SVG('<path d="M4 11l8-6.5 8 6.5M6.5 9.5V20h11V9.5M10 20v-5.5h4V20"/>'),
+  city: SVG('<path d="M3.5 20.5h17M5 20.5V9l5-3v14.5M10 20.5V4h6v16.5M16 20.5V11h3.5v9.5"/><path d="M12.5 7.5h1M12.5 10.5h1M12.5 13.5h1"/>'),
+  calendar: SVG('<rect x="4" y="5.5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'),
+};
+const ico = name => ICON[name] || '';
 
 // ---------- Petits outils ----------
 const $ = (s, el = document) => el.querySelector(s);
@@ -340,7 +365,7 @@ async function push() {
   } catch (e) {
     console.error(e);
     setSync('error', e.message);
-    if (e.status === 401) toast('GitHub refuse le jeton : va dans les coulisses ☁️');
+    if (e.status === 401) toast('GitHub refuse le jeton : va dans les coulisses (le nuage)');
   } finally {
     pushing = false;
     if (pushAgain) { pushAgain = false; push(); }
@@ -430,13 +455,13 @@ async function addPhotos(id, files) {
       await storePhoto(path, blob);
       p.photos.push(path);
       n++;
-    } catch (e) { console.warn(e); toast('Cette photo n’a pas pu être lue 😿'); }
+    } catch (e) { console.warn(e); toast('Cette photo n’a pas pu être lue'); }
   }
   if (n) {
     touch(p);
     persist(`📸 ${plural(n, 'photo', 'photos')} : ${p.nom}`);
     renderMarkers();
-    toast(n > 1 ? `${n} souvenirs ajoutés 📸` : 'Souvenir ajouté 📸');
+    toast(n > 1 ? `${n} souvenirs ajoutés ★` : 'Souvenir ajouté ★');
   }
   return n;
 }
@@ -457,14 +482,30 @@ function photonToItem(f) {
   const adresse = [street, [p.postcode, ville].filter(Boolean).join(' ')].filter(Boolean).join(', ')
     || [p.state, p.country].filter(Boolean).join(', ');
   const poi = !!p.name && ['amenity', 'shop', 'tourism', 'leisure', 'craft', 'building'].includes(p.osm_key);
-  const place = p.osm_key === 'place' && !p.housenumber;
   return {
     nom: p.name || street || ville || 'Point sur la carte',
     adresse: p.name && !poi && !street ? [p.postcode, ville, p.country].filter(Boolean).join(' ') : adresse,
     ville, lat, lng, poi,
     kind: poi ? kindOf(p.osm_value, p.name) : null,
-    icon: poi ? null : place ? '🏙️' : '🏠',
+    icon: poi ? 'pin' : 'house',
     hn: !!p.housenumber,
+    src: 'osm',
+  };
+}
+function banToItem(f) {
+  const p = f.properties || {};
+  const [lng, lat] = f.geometry.coordinates;
+  const ville = p.city || '';
+  const isAddr = p.type === 'housenumber' || p.type === 'street' || p.type === 'locality';
+  return {
+    nom: p.name || p.label,
+    adresse: isAddr ? `${p.name}, ${[p.postcode, ville].filter(Boolean).join(' ')}` : [p.postcode, ville].filter(Boolean).join(' '),
+    ville, lat, lng, poi: false, kind: null,
+    icon: p.type === 'municipality' ? 'city' : 'house',
+    hn: p.type === 'housenumber',
+    score: p.score || 0,
+    banType: p.type,
+    src: 'ban',
   };
 }
 function nominatimToItem(r) {
@@ -477,38 +518,97 @@ function nominatimToItem(r) {
     adresse: [street, [a.postcode, ville].filter(Boolean).join(' ')].filter(Boolean).join(', ') || r.display_name,
     ville, lat: +r.lat, lng: +r.lon, poi,
     kind: poi ? kindOf(r.type, r.name) : null,
-    icon: poi ? null : '🏠',
+    icon: poi ? 'pin' : 'house', hn: !!a.house_number, src: 'osm',
   };
 }
+
+const abortError = () => { const e = new Error('aborted'); e.name = 'AbortError'; return e; };
+/* Les services gratuits demandent de ne pas les bombarder : on espace les appels. */
+function makeQueue(gapMs) {
+  let next = 0;
+  return async signal => {
+    const now = Date.now();
+    const wait = Math.max(0, next - now);
+    next = Math.max(now, next) + gapMs;
+    if (wait) await sleep(wait);
+    if (signal && signal.aborted) throw abortError();
+  };
+}
+const photonSlot = makeQueue(900);
+const nominatimSlot = makeQueue(1200);
+const geoCache = new Map();
+async function getJSON(url, signal) {
+  if (geoCache.has(url)) return geoCache.get(url);
+  const r = await fetch(url, { signal });
+  if (!r.ok) { const e = new Error(`HTTP ${r.status}`); e.status = r.status; throw e; }
+  const j = await r.json();
+  geoCache.set(url, j);
+  return j;
+}
+async function photonSearch(q, near, signal, limit = 7) {
+  const p = new URLSearchParams({ q, limit });
+  if (near) { p.set('lat', near.lat.toFixed(4)); p.set('lon', near.lng.toFixed(4)); }
+  const url = `${PHOTON}/api/?${p}`;
+  if (!geoCache.has(url)) await photonSlot(signal);
+  const j = await getJSON(url, signal);
+  return (j.features || []).map(photonToItem);
+}
+async function banSearch(q, { near, signal, limit = 6, autocomplete = 1, type } = {}) {
+  const p = new URLSearchParams({ q: q.slice(0, 190), limit, autocomplete });
+  if (near) { p.set('lat', near.lat.toFixed(4)); p.set('lon', near.lng.toFixed(4)); }
+  if (type) p.set('type', type);
+  const j = await getJSON(`${GEOPF}/search?${p}`, signal);
+  return (j.features || []).map(banToItem);
+}
+async function nominatimSearch(q, signal) {
+  const url = `${NOMINATIM}/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=fr&accept-language=fr&q=${encodeURIComponent(q)}`;
+  if (!geoCache.has(url)) await nominatimSlot(signal);
+  return (await getJSON(url, signal)).map(nominatimToItem);
+}
+
+/* Barre de recherche : les lieux (OpenStreetMap) et les adresses (BAN) en même temps. */
 async function geocode(q, signal, bias = true) {
-  const c = map.getCenter();
-  const near = bias && map.getZoom() >= 9 ? `&lat=${c.lat.toFixed(4)}&lon=${c.lng.toFixed(4)}` : '';
-  try {
-    const r = await fetch(`${PHOTON}/api/?q=${encodeURIComponent(q)}&lang=fr&limit=8${near}`, { signal });
-    if (!r.ok) throw new Error(`photon ${r.status}`);
-    const j = await r.json();
-    const seen = new Set();
-    return (j.features || []).map(photonToItem).filter(it => {
-      const k = `${it.nom}|${it.adresse}`;
-      if (seen.has(k)) return false;
-      seen.add(k);
-      return true;
-    });
-  } catch (e) {
-    if (e.name === 'AbortError') throw e;
-    const r = await fetch(`${NOMINATIM}/search?format=jsonv2&addressdetails=1&limit=6&accept-language=fr&q=${encodeURIComponent(q)}`, { signal });
-    if (!r.ok) throw new Error(`nominatim ${r.status}`);
-    return (await r.json()).map(nominatimToItem);
-  }
+  const near = bias && map.getZoom() >= 9 ? map.getCenter() : null;
+  const [poi, ban] = await Promise.allSettled([photonSearch(q, near, signal), banSearch(q, { near, signal })]);
+  if (signal && signal.aborted) throw abortError();
+  if (poi.status === 'rejected' && ban.status === 'rejected') throw ban.reason;
+  const a = poi.status === 'fulfilled' ? poi.value : [];
+  const b = ban.status === 'fulfilled' ? ban.value : [];
+  const places = a.filter(i => i.poi).sort((x, y) => (!!y.kind) - (!!x.kind));
+  const seen = new Set();
+  return [...places, ...b, ...a.filter(i => !i.poi)].filter(it => {
+    const k = `${norm(it.nom)}|${norm(it.adresse)}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  }).slice(0, 9);
 }
 async function reverse(lat, lng) {
   try {
-    const r = await fetch(`${PHOTON}/reverse?lat=${lat}&lon=${lng}&lang=fr&limit=1`);
-    const j = await r.json();
+    const j = await getJSON(`${GEOPF}/reverse?lat=${lat.toFixed(6)}&lon=${lng.toFixed(6)}&limit=1`);
+    const f = j.features && j.features[0];
+    if (f) return banToItem(f);
+  } catch { /* on tente OpenStreetMap */ }
+  try {
+    await photonSlot();
+    const j = await getJSON(`${PHOTON}/reverse?lat=${lat}&lon=${lng}&limit=1`);
     const f = j.features && j.features[0];
     return f ? photonToItem(f) : null;
   } catch { return null; }
 }
+
+/* Comparaison souple des noms (« Le Hyde » ≈ « Hyde », accents ignorés). */
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const STOP = new Set(['le', 'la', 'les', 'l', 'de', 'du', 'des', 'd', 'chez', 'restaurant', 'resto', 'glacier', 'glaces', 'glace', 'maison', 'bistrot', 'et', 'au', 'aux', 'the']);
+const nameTokens = s => norm(s).split(' ').filter(w => w.length > 2 && !STOP.has(w));
+function sameName(a, b) {
+  const ta = nameTokens(a), tb = new Set(nameTokens(b));
+  if (!ta.length) return norm(a) === norm(b);
+  const hits = ta.filter(w => tb.has(w) || [...tb].some(x => x.startsWith(w) || w.startsWith(x))).length;
+  return hits / ta.length >= 0.5;
+}
+const distM = (a, b) => map.distance([a.lat, a.lng], [b.lat, b.lng]);
+
 function parseGmaps(s) {
   if (!/google\.[a-z.]+\/maps|maps\.google\.|goo\.gl\/maps|maps\.app\.goo\.gl/i.test(s)) return null;
   const m = s.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/)
@@ -518,13 +618,13 @@ function parseGmaps(s) {
   const nm = s.match(/\/place\/([^/@?]+)/);
   let nom = '';
   try { nom = nm ? decodeURIComponent(nm[1].replace(/\+/g, ' ')) : ''; } catch { nom = ''; }
-  return { nom: nom || 'Point Google Maps', adresse: '', ville: '', lat: +m[1], lng: +m[2], poi: !!nom, kind: kindOf('', nom), fromGmaps: true, icon: '🗺️' };
+  return { nom: nom || 'Point Google Maps', adresse: '', ville: '', lat: +m[1], lng: +m[2], poi: !!nom, kind: kindOf('', nom), fromGmaps: true, icon: 'map' };
 }
 
 function mountSearch(root, { initial = '', autofocus = false, onPick }) {
   root.innerHTML = `
     <div class="search">
-      <span class="search__icon">🔎</span>
+      ${ico('search')}
       <input type="search" class="input search__input" placeholder="Nom du lieu, adresse ou lien Google Maps" autocomplete="off" enterkeyhint="search" aria-label="Rechercher un lieu">
       <span class="search__spin" hidden></span>
     </div>
@@ -535,8 +635,8 @@ function mountSearch(root, { initial = '', autofocus = false, onPick }) {
   const show = () => {
     list.hidden = false;
     list.innerHTML = items.length
-      ? items.map((it, i) => `<li><button type="button" data-i="${i}"><span class="results__emoji">${it.kind ? TYPES[it.kind].emoji : it.icon || '📍'}</span><span><b>${esc(it.nom)}</b><small>${esc(it.adresse || 'Position exacte')}</small></span></button></li>`).join('')
-      : `<li class="results__empty">Aucun résultat… essaie en ajoutant la ville 🏙️</li>`;
+      ? items.map((it, i) => `<li><button type="button" data-i="${i}"><span class="results__ico${it.kind ? ` results__ico--${it.kind}` : ''}">${ico(it.kind || it.icon || 'pin')}</span><span><b>${esc(it.nom)}</b><small>${esc(it.adresse || 'Position exacte')}</small></span></button></li>`).join('')
+      : `<li class="results__empty">Aucun résultat… essaie en ajoutant la ville.</li>`;
   };
   const run = async () => {
     const q = input.value.trim();
@@ -559,7 +659,7 @@ function mountSearch(root, { initial = '', autofocus = false, onPick }) {
     catch (e) {
       if (e.name !== 'AbortError') {
         list.hidden = false;
-        list.innerHTML = `<li class="results__empty">Recherche indisponible pour l’instant 😿 Touche la carte pour placer le point.</li>`;
+        list.innerHTML = `<li class="results__empty">La recherche ne répond pas pour l’instant. Réessaie dans quelques secondes, ou touche la carte pour placer le point.</li>`;
       }
     } finally { spin.hidden = true; }
   };
@@ -608,15 +708,15 @@ function setTiles(i) {
   });
 }
 
+const tilt = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) | 0; return ((Math.abs(h) % 5) - 2) * 0.9; };
 function pinHtml(p, { selected = false, draft = false, label } = {}) {
-  const t = TYPES[p.type];
   const cls = ['pin-wrap', `pin-wrap--${p.type}`, p.aVerifier && 'pin-wrap--verif', selected && 'is-selected', draft && 'pin-wrap--draft'].filter(Boolean).join(' ');
   return `<div class="${cls}">
-    <div class="pin">
-      <span class="pin__emoji">${t.emoji}</span>
+    <div class="pin" style="--r:${draft ? -2 : tilt(p.id)}deg">
+      <span class="pin__ico">${ico(p.type)}</span>
       <span class="pin__name">${esc(label ?? p.nom)}</span>
       ${draft ? '' : `<span class="pin__score">${p.note ?? '–'}</span>`}
-      ${p.photos && p.photos.length ? '<span class="pin__cam" title="Photos souvenirs">📷</span>' : ''}
+      ${p.photos && p.photos.length ? `<span class="pin__cam" title="Photos souvenirs">${ico('camera')}</span>` : ''}
     </div>
     <span class="pin-dot"></span>
   </div>`;
@@ -777,7 +877,7 @@ function closeSheet() {
 // ---------- Note ----------
 function tierHtml(n) {
   const t = tierOf(n);
-  return t ? `${esc(t.label)} ${t.emoji}<small>${esc(t.hint)}</small>` : `Pas encore notée<small>Glisse le curseur 👇</small>`;
+  return t ? `${esc(t.label)}<small>${esc(t.hint)}</small>` : `Pas encore notée<small>glisse le curseur</small>`;
 }
 function scoreHtml(prefix, note) {
   const v = note ?? 50;
@@ -815,7 +915,7 @@ function bindScore(prefix, onChange) {
 function renderThumbs(el, paths, { busy = 0, onFiles, onOpen }) {
   el.innerHTML = paths.map((p, i) => `<button type="button" class="thumb" data-i="${i}" aria-label="Voir la photo ${i + 1}"><img alt="" data-path="${esc(p)}"></button>`).join('')
     + Array.from({ length: busy }, () => '<div class="thumb thumb--busy"></div>').join('')
-    + `<label class="thumb thumb--add"><span><b>+</b>Photo</span><input type="file" accept="image/*" multiple hidden></label>`;
+    + `<label class="thumb thumb--add"><span>${ico('camera')}Photo</span><input type="file" accept="image/*" multiple hidden></label>`;
   $$('img[data-path]', el).forEach(img => setImg(img, img.dataset.path));
   $('input[type=file]', el).addEventListener('change', e => {
     const files = [...e.target.files];
@@ -830,7 +930,7 @@ function renderThumbs(el, paths, { busy = 0, onFiles, onOpen }) {
 
 // ---------- Ajouter une adresse ----------
 function typeSegHtml(type) {
-  return Object.entries(TYPES).map(([k, t]) => `<button type="button" data-type="${k}" class="${k === type ? 'is-active' : ''}">${t.emoji} ${t.label}</button>`).join('');
+  return Object.entries(TYPES).map(([k, t]) => `<button type="button" data-type="${k}" class="${k === type ? 'is-active' : ''}">${ico(k)} ${t.label}</button>`).join('');
 }
 
 function openAdd() {
@@ -840,13 +940,13 @@ function openAdd() {
     nom: '', adresse: '', ville: '', lat: null, lng: null, note: DEFAULT_NOTE, date: '', photos: [],
   };
   $('#sheetBody').innerHTML = `
-    <h2 class="sheet__title">Nouvelle adresse ✨</h2>
-    <p class="sheet__lead">Bop to the top : cherche le lieu, mets ta note, c’est réglé.</p>
+    <h2 class="title">Nouvelle adresse</h2>
+    <p class="lead">Bop to the top : cherche le lieu, mets ta note, c’est réglé !</p>
     <div class="seg" id="dType">${typeSegHtml(d.type)}</div>
     <div class="card">
       <p class="card__label">Où ?</p>
       <div id="dSearch"></div>
-      <p class="hint">Introuvable ? Touche la carte pour poser le point 📍</p>
+      <p class="hint">Introuvable ? Touche la carte pour poser le point.</p>
       <div id="dPicked"></div>
       <label class="field" style="margin:12px 0 0"><span>Nom affiché sur la carte</span><input id="dNom" maxlength="80" placeholder="Ex. Chez Sharpay" autocomplete="off"></label>
     </div>
@@ -859,10 +959,10 @@ function openAdd() {
       <input type="date" class="input" id="dDate">
     </div>
     <div class="card">
-      <p class="card__label">Photos souvenirs <em>facultatif</em></p>
+      <p class="card__label">Souvenirs <em>facultatif</em></p>
       <div class="thumbs" id="dThumbs"></div>
     </div>
-    <button class="btn btn--primary btn--big" id="dSave" disabled>Ajouter à la carte ✨</button>
+    <button class="btn btn--primary btn--big" id="dSave" disabled>${ico('plus')} Ajouter à la carte</button>
     <p class="hint" id="dMissing" style="text-align:center"></p>`;
 
   $('#dType').addEventListener('click', e => {
@@ -941,7 +1041,7 @@ function renderPicked() {
   if (!d || !box) return;
   box.innerHTML = d.lat == null ? '' : `
     <div class="picked">
-      <span class="picked__emoji">📍</span>
+      ${ico('pin')}
       <span class="picked__txt"><b>${esc(d.adresse || 'Point posé sur la carte')}</b><small>Pas tout à fait au bon endroit ? Fais glisser l’épingle jaune.</small></span>
     </div>`;
 }
@@ -967,7 +1067,7 @@ function renderDraftThumbs(busy = 0) {
           const path = newPhotoPath(d.id);
           urlCache.set(path, URL.createObjectURL(blob));
           d.photos.push({ path, blob });
-        } catch (e) { console.warn(e); toast('Cette photo n’a pas pu être lue 😿'); }
+        } catch (e) { console.warn(e); toast('Cette photo n’a pas pu être lue'); }
       }
       if (state.draft === d) renderDraftThumbs();
     },
@@ -991,7 +1091,7 @@ async function saveDraft() {
   clearDraft();
   state.sheet = null;
   renderAll();
-  toast('Fabulous ! ✨ Adresse ajoutée');
+  toast('Fabulous ! Adresse ajoutée ★');
   openPlace(p.id, { fly: false });
 }
 
@@ -1028,17 +1128,17 @@ function renderPlaceCard(p) {
   const body = $('#sheetBody');
   const scroll = body.scrollTop;
   body.innerHTML = `
-    <span class="place-type">${t.emoji} ${t.label}${rank ? ` · 🏆 n° ${rank} des ${t.plural}` : ''}</span>
+    <div class="place-head"><span class="sticker sticker--${p.type}">${ico(p.type)} ${t.label}</span><span class="place-rank" id="pRank">${rank ? `n°${rank} des ${t.plural} !` : ''}</span></div>
     <input class="title-input" id="pNom" value="${esc(p.nom)}" maxlength="80" aria-label="Nom du lieu" autocomplete="off">
-    <p class="addr" id="pAddr">${p.adresse ? '📍 ' + esc(p.adresse) : 'Adresse inconnue'}</p>
+    <p class="addr">${ico('pin')}<span id="pAddr">${p.adresse ? esc(p.adresse) : 'Adresse inconnue'}</span></p>
     <div class="place-links">
-      <a class="btn btn--small" href="${gmapsUrl(p)}" target="_blank" rel="noopener">🗺️ Ouvrir dans Google Maps</a>
-      ${hasCoords(p) ? '<button class="btn btn--small" id="pReloc" type="button">📍 Ajuster le point</button>' : ''}
+      <a class="btn btn--small btn--gold" href="${gmapsUrl(p)}" target="_blank" rel="noopener">${ico('map')} Google Maps</a>
+      ${hasCoords(p) ? `<button class="btn btn--small" id="pReloc" type="button">${ico('pin')} Ajuster le point</button>` : ''}
     </div>
     ${p.aVerifier ? `
       <div class="verif">
-        <span>👀 Ce point a été placé automatiquement. C’est bien là ?</span>
-        <div class="row"><button class="btn btn--small btn--primary" id="pVerifOk" type="button">C’est bon ✓</button><button class="btn btn--small" id="pVerifFix" type="button">Corriger</button></div>
+        <span>Ce point a été placé au plus près, sans certitude. C’est bien là ?</span>
+        <div class="row"><button class="btn btn--small btn--primary" id="pVerifOk" type="button">${ico('check')} C’est bon</button><button class="btn btn--small" id="pVerifFix" type="button">Corriger</button></div>
       </div>` : ''}
     <div id="pRelocBox"></div>
     <div class="card">
@@ -1053,12 +1153,12 @@ function renderPlaceCard(p) {
       </div>
     </div>
     <div class="card">
-      <p class="card__label">Souvenirs 📸 <em>${p.photos.length ? plural(p.photos.length, 'photo', 'photos') : 'aucune pour l’instant'}</em></p>
+      <p class="card__label">Souvenirs <em>${p.photos.length ? plural(p.photos.length, 'photo', 'photos') : 'aucune pour l’instant'}</em></p>
       <div class="thumbs" id="pThumbs"></div>
     </div>
     <div class="place-foot">
-      <button class="btn btn--small" id="pType" type="button">🔁 C’est plutôt un ${TYPES[other].label.toLowerCase()} ${TYPES[other].emoji}</button>
-      <button class="btn btn--small btn--danger-soft" id="pDel" type="button">🗑️ Supprimer</button>
+      <button class="btn btn--small" id="pType" type="button">${ico('swap')} C’est un ${TYPES[other].label.toLowerCase()}</button>
+      <button class="btn btn--small btn--danger-soft" id="pDel" type="button">${ico('trash')} Supprimer</button>
     </div>
     ${p.maj ? `<p class="meta">Modifié le ${new Date(p.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>` : ''}`;
   body.scrollTop = scroll;
@@ -1087,7 +1187,7 @@ function renderPlaceCard(p) {
     renderMarkers();
     if ($('#rank').classList.contains('is-open')) renderRank();
     const r = rankOf(q);
-    $('.place-type').innerHTML = `${TYPES[q.type].emoji} ${TYPES[q.type].label}${r ? ` · 🏆 n° ${r} des ${TYPES[q.type].plural}` : ''}`;
+    $('#pRank').textContent = r ? `n°${r} des ${TYPES[q.type].plural} !` : '';
   });
   $('#pDate').addEventListener('change', e => {
     const q = cur();
@@ -1122,7 +1222,7 @@ function renderPlaceCard(p) {
     persist(`✅ Position validée : ${q.nom}`);
     renderMarkers();
     renderPlaceCard(q);
-    toast('Parfait ✨');
+    toast('Parfait ★');
   });
   $('#pVerifFix')?.addEventListener('click', () => startRelocate(id));
   $('#pType').addEventListener('click', () => {
@@ -1191,10 +1291,10 @@ function setLocation(id, loc, { fromSearch = false, fromClick = false, fromDrag 
       touch(p);
       persist();
       const a = $('#pAddr');
-      if (a && state.sheet && state.sheet.id === id) a.textContent = '📍 ' + p.adresse;
+      if (a && state.sheet && state.sheet.id === id) a.textContent = p.adresse;
     });
   }
-  toast('Point placé 📍');
+  toast('Point placé');
 }
 
 async function deletePlace(id) {
@@ -1217,12 +1317,13 @@ function openToPlace() {
   const list = state.places.filter(p => !hasCoords(p));
   if (!list.length) return closeSheet();
   $('#sheetBody').innerHTML = `
-    <h2 class="sheet__title">À placer sur la carte 📍</h2>
-    <p class="sheet__lead">Ces adresses n’ont pas encore de point. Je peux toutes les chercher d’un coup (tu vérifies ensuite celles en pointillés), ou tu les places une par une.</p>
-    <button class="btn btn--primary btn--big" id="autoPlace" type="button">✨ Tout placer automatiquement</button>
+    <h2 class="title">À placer sur la carte</h2>
+    <p class="lead">${plural(list.length, 'adresse n’a', 'adresses n’ont')} pas encore de point. Je les place toutes d’un coup, ou tu les places une par une.</p>
+    <button class="btn btn--primary btn--big" id="autoPlace" type="button">${ico('pin')} Tout placer</button>
+    <div class="progress" id="autoProg" hidden><i></i></div>
     <p class="hint" id="autoStatus" style="text-align:center"></p>
     <ul class="toplace-list">${list.map(p => `
-      <li><span><b>${TYPES[p.type].emoji} ${esc(p.nom)}</b><small>${esc([p.adresse, p.ville].filter(Boolean).join(', ') || 'Adresse inconnue')}${p.note != null ? ` · ${p.note}/100` : ''}</small></span>
+      <li><span><b>${esc(p.nom)}</b><small>${esc([p.adresse, p.ville].filter(Boolean).join(', ') || 'Adresse inconnue')}${p.note != null ? ` · ${p.note}/100` : ''}</small></span>
       <button class="btn btn--small" data-id="${p.id}" type="button">Placer</button></li>`).join('')}
     </ul>`;
   $('#autoPlace').addEventListener('click', autoPlaceAll);
@@ -1233,46 +1334,64 @@ function openToPlace() {
   showSheet('toplace');
 }
 
+/* Trouve la position d'un lieu :
+   1. son adresse dans la Base Adresse Nationale (au numéro près),
+   2. le lieu lui-même par son nom dans OpenStreetMap, près de l'adresse ou dans sa ville,
+   3. à défaut, le centre de sa ville (en pointillés, à corriger). */
+async function locatePlace(p) {
+  let pos = null, sure = false, city = null;
+  if (p.adresse) {
+    const q = /\b\d{5}\b/.test(p.adresse) || !p.ville ? p.adresse : `${p.adresse} ${p.ville}`;
+    const r = (await banSearch(q, { limit: 1, autocomplete: 0 }).catch(() => []))[0];
+    if (r && r.score >= 0.45) { pos = r; sure = r.hn; }
+  }
+  if (!sure && p.ville) {
+    city = (await banSearch(p.ville, { limit: 1, autocomplete: 0, type: 'municipality' }).catch(() => []))[0] || null;
+  }
+  if (!sure) {
+    const near = pos || city;
+    let found = await photonSearch(`${p.nom} ${p.ville || ''}`.trim(), near).catch(() => []);
+    if (!found.some(f => f.poi)) found = await nominatimSearch(`${p.nom} ${p.ville || ''}`.trim()).catch(() => []);
+    const ok = found.filter(f => f.poi && sameName(p.nom, f.nom) && (!near || distM(f, near) < (pos ? 600 : 12000)));
+    const best = ok.find(f => f.kind === p.type) || ok[0];
+    if (best) {
+      pos = best;
+      sure = true;
+      if (!p.adresse && best.adresse) p.adresse = best.adresse;
+    }
+  }
+  if (!pos && city) pos = city;
+  if (!pos && p.ville) { // la Base Adresse ne répond pas : le centre de la ville via OpenStreetMap
+    const c = (await photonSearch(p.ville, null).catch(() => [])).find(f => !f.poi);
+    if (c) pos = c;
+  }
+  if (!pos) return false;
+  p.lat = pos.lat;
+  p.lng = pos.lng;
+  if (!p.ville && pos.ville) p.ville = pos.ville;
+  p.aVerifier = !sure;
+  touch(p);
+  return true;
+}
+
 async function autoPlaceAll() {
   const list = state.places.filter(p => !hasCoords(p));
-  const btn = $('#autoPlace'), status = $('#autoStatus');
+  const btn = $('#autoPlace'), status = $('#autoStatus'), prog = $('#autoProg');
   btn.disabled = true;
+  prog.hidden = false;
   let ok = 0;
   for (const [i, p] of list.entries()) {
-    status.textContent = `Recherche ${i + 1}/${list.length} : ${p.nom}…`;
-    try {
-      // 1. l'adresse (précise au numéro près), 2. le nom du lieu dans sa ville
-      let byAddr = null;
-      if (p.adresse) {
-        const q = /\b\d{5}\b/.test(p.adresse) || !p.ville ? p.adresse : `${p.adresse}, ${p.ville}`;
-        byAddr = (await geocode(q, undefined, false))[0] || null;
-        await sleep(250);
-      }
-      const res = await geocode([p.nom, p.ville].filter(Boolean).join(' '), undefined, false);
-      const poi = res.find(r => r.kind === p.type) || res.find(r => r.poi);
-      let best, sure = false;
-      if (byAddr) {
-        const near = poi && map.distance([poi.lat, poi.lng], [byAddr.lat, byAddr.lng]) < 250;
-        best = near ? poi : byAddr;
-        sure = near || byAddr.hn;          // le lieu lui-même, ou l'adresse au numéro près
-      } else best = poi || res[0];
-      if (best) {
-        p.lat = best.lat;
-        p.lng = best.lng;
-        if (!p.adresse) p.adresse = best.adresse;
-        if (!p.ville) p.ville = best.ville;
-        p.aVerifier = !sure;
-        touch(p);
-        ok++;
-      }
-    } catch (e) { console.warn(e); }
-    await sleep(350);
+    status.textContent = `${i + 1}/${list.length} · ${p.nom}`;
+    try { if (await locatePlace(p)) ok++; } catch (e) { console.warn(p.nom, e); }
+    $('i', prog).style.width = `${Math.round(((i + 1) / list.length) * 100)}%`;
+    if (ok && (i % 5 === 4)) { renderMarkers(); renderCounts(); }
   }
   if (ok) persist(`📍 Placement automatique (${ok})`);
   renderAll();
   fitAll();
-  const doubt = list.filter(p => p.aVerifier).length;
-  toast(ok ? `${plural(ok, 'lieu placé', 'lieux placés')}${doubt ? ` · ${doubt} en pointillés à vérifier 👀` : ' ✨'}` : 'Rien trouvé automatiquement 😿', 5000);
+  const doubt = list.filter(p => hasCoords(p) && p.aVerifier).length;
+  const left = list.length - ok;
+  toast(ok ? `${plural(ok, 'lieu placé', 'lieux placés')}${doubt ? ` · ${doubt} à vérifier (pointillés)` : ' ★'}${left ? ` · ${left} introuvable${left > 1 ? 's' : ''}` : ''}` : 'La recherche ne répond pas, réessaie dans un moment', 6000);
   if (state.places.some(p => !hasCoords(p))) openToPlace(); else closeSheet();
 }
 
@@ -1300,14 +1419,14 @@ function renderRank() {
   let prev = null, rank = 0;
   $('#rankList').innerHTML = list.length ? list.map((p, i) => {
     if (p.note !== prev) { rank = i + 1; prev = p.note; }
-    const medal = ['🥇', '🥈', '🥉'][rank - 1];
-    const sub = [p.ville || shortAddr(p.adresse), p.date && fmtDate(p.date), p.photos.length ? '📷' : ''].filter(Boolean).join(' · ');
+    const medal = rank <= 3;
+    const sub = [p.ville || shortAddr(p.adresse), p.date && fmtDate(p.date), p.photos.length ? plural(p.photos.length, 'photo', 'photos') : ''].filter(Boolean).join(' · ');
     return `<li><button class="rank-item" data-id="${p.id}" type="button">
-      <span class="rank-pos${medal ? ` rank-pos--${rank}` : ''}">${medal || rank}</span>
-      <span class="rank-txt"><b>${state.rankTab === 'tout' ? TYPES[p.type].emoji + ' ' : ''}${esc(p.nom)}</b><small>${esc(sub) || '&nbsp;'}</small></span>
+      <span class="rank-pos${medal ? ` rank-pos--${rank}` : ''}">${rank}</span>
+      <span class="rank-txt"><b>${state.rankTab === 'tout' ? ico(p.type) : ''}${esc(p.nom)}</b><small>${esc(sub) || '&nbsp;'}</small></span>
       <span class="rank-score">${p.note}</span>
     </button></li>`;
-  }).join('') : `<li class="rank-empty">Personne sur le podium pour l’instant… 🎤</li>`;
+  }).join('') : `<li class="rank-empty">Personne sur le podium pour l’instant…</li>`;
 }
 
 // ---------- Visionneuse ----------
@@ -1377,7 +1496,7 @@ async function saveSettings() {
     if (j.permissions && j.permissions.push === false) throw new Error('Ce jeton ne peut pas écrire dans le dépôt');
     lsSet(LS.gh, cfg);
     $('#settings').hidden = true;
-    toast('Relié à GitHub ✨ We’re all in this together');
+    toast('Relié à GitHub ! We’re all in this together');
     if (lsGet(LS.pending, false) || lsGet(LS.queue, []).length) push();
     else if (await pull()) setSync('ok');
   } catch (e) {
@@ -1426,7 +1545,7 @@ async function importJson(file) {
     toast(`${plural(added, 'lieu ajouté', 'lieux ajoutés')}, ${updated} mis à jour`);
   } catch (e) {
     console.warn(e);
-    toast('Ce fichier ne ressemble pas à une liste de lieux 🤔');
+    toast('Ce fichier ne ressemble pas à une liste de lieux');
   }
 }
 
@@ -1447,7 +1566,7 @@ function locateMe() {
     map.flyTo(ll, Math.max(map.getZoom(), 15), { duration: .8 });
   }, () => {
     btn.classList.remove('is-busy');
-    toast('Position introuvable 🙈');
+    toast('Position introuvable');
   }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
 }
 
@@ -1463,6 +1582,7 @@ function bindGrab(panel, close) {
 }
 
 function bindUI() {
+  $$('[data-ico]').forEach(el => { if (!el.querySelector('svg.ico')) el.insertAdjacentHTML('afterbegin', ico(el.dataset.ico)); });
   $$('[data-filter]').forEach(b => b.addEventListener('click', () => setFilter(b.dataset.filter)));
   $('#btnToPlace').addEventListener('click', openToPlace);
   $('#btnRank').addEventListener('click', () => ($('#rank').classList.contains('is-open') ? closeRank() : openRank()));
