@@ -71,7 +71,7 @@ a { color: var(--p600); }
 .map { position: fixed; inset: 0; background: var(--p100); }
 .leaflet-container { font-family: var(--font); background: #fbe9f1; }
 /* Teinte rose sur le fond de carte */
-.leaflet-tile-pane { filter: grayscale(1) sepia(.5) hue-rotate(288deg) saturate(2.4) brightness(1.04) contrast(.94); }
+.leaflet-tile-pane { filter: grayscale(1) contrast(.85) brightness(1.1) sepia(.45) hue-rotate(288deg) saturate(2.2); }
 .leaflet-control-attribution {
   background: rgba(255,255,255,.75) !important;
   border-radius: 999px 0 0 0;

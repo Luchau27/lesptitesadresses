@@ -8,8 +8,12 @@
 
 // ---------- Réglages ----------
 const DATA_PATH = 'lieux.json';
-const TILE_URL = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
-const TILE_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>';
+// Fonds de carte sans clé : OpenStreetMap, puis OpenStreetMap France en secours
+const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">les contributeurs OpenStreetMap</a>';
+const TILE_SOURCES = [
+  { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', opts: { maxZoom: 19, attribution: OSM_ATTR } },
+  { url: 'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', opts: { subdomains: 'abc', maxZoom: 19, attribution: OSM_ATTR + ' · OSM France' } },
+];
 const PHOTON = 'https://photon.komoot.io';
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
 const DEFAULT_VIEW = { center: [46.6, 2.4], zoom: 6 };
@@ -579,9 +583,9 @@ function mountSearch(root, { initial = '', autofocus = false, onPick }) {
 
 // ---------- Carte ----------
 function initMap() {
-  map = L.map('map', { zoomControl: false, worldCopyJump: true, zoomSnap: 0.5 }).setView(DEFAULT_VIEW.center, DEFAULT_VIEW.zoom);
+  map = L.map('map', { zoomControl: false, worldCopyJump: true, zoomSnap: 0.5, maxZoom: 19 }).setView(DEFAULT_VIEW.center, DEFAULT_VIEW.zoom);
   L.control.zoom({ position: 'bottomleft', zoomInTitle: 'Zoomer', zoomOutTitle: 'Dézoomer' }).addTo(map);
-  L.tileLayer(TILE_URL, { subdomains: 'abcd', maxZoom: 20, attribution: TILE_ATTR }).addTo(map);
+  setTiles(0);
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
   layer = L.layerGroup().addTo(map);
   const onZoom = () => $('#map').classList.toggle('is-compact', map.getZoom() < COMPACT_BELOW_ZOOM);
@@ -589,6 +593,19 @@ function initMap() {
   map.on('resize', scheduleDeclutter);
   onZoom();
   map.on('click', onMapClick);
+}
+
+let tileLayer = null, tileIdx = 0, tileErrors = 0;
+function setTiles(i) {
+  if (tileLayer) map.removeLayer(tileLayer);
+  tileIdx = i;
+  tileErrors = 0;
+  const src = TILE_SOURCES[i];
+  tileLayer = L.tileLayer(src.url, src.opts).addTo(map);
+  tileLayer.on('tileload', () => { tileErrors = Math.max(0, tileErrors - 1); });
+  tileLayer.on('tileerror', () => {
+    if (++tileErrors > 6 && tileIdx < TILE_SOURCES.length - 1) setTiles(tileIdx + 1);
+  });
 }
 
 function pinHtml(p, { selected = false, draft = false, label } = {}) {
