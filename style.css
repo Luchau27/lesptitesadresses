@@ -369,6 +369,14 @@ input[type=range].range::-moz-range-thumb { width: 22px; height: 22px; border-ra
 .install__done { display: flex; align-items: center; gap: 10px; font-size: 17px; margin: 0; }
 .install__done .ico { flex: none; width: 26px; height: 26px; color: var(--pist-2); }
 .modal__card--install .btn--big { width: 100%; justify-content: center; }
+.qrbox { width: min(260px, 100%); margin: 4px auto 14px; padding: 8px; background: var(--paper); border: 3px solid var(--ink); border-radius: 8px; box-shadow: var(--hard); }
+.qrbox svg { display: block; width: 100%; height: auto; }
+.qrbox--small { width: min(220px, 100%); }
+.warn { margin: 0 0 10px; padding: 8px 12px 6px; background: var(--fram-3); border: 2px solid var(--ink); border-radius: 4px; font-weight: 600; font-size: 15px; line-height: 1.35; transform: rotate(-.6deg); }
+.install-chip { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 2.5px solid var(--ink) !important; border-radius: 50%; background: var(--paper); color: var(--ink); box-shadow: 2px 2px 0 var(--ink); cursor: pointer; opacity: .8; transition: opacity .15s, transform .15s; }
+.install-chip:hover { opacity: 1; transform: rotate(-8deg); }
+.install-chip .ico { width: 18px; height: 18px; }
+
 
 .small { font-size: 13px; }
 .status-line { display: inline-block; max-width: 100%; margin: 0 0 6px; padding: 6px 12px 4px; border: 2px solid var(--ink); border-radius: 3px; background: var(--paper); font-family: var(--display); font-size: 18px; letter-spacing: .5px; transform: rotate(-1deg); }

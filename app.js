@@ -1483,6 +1483,7 @@ function openSettings() {
   $('#ghRepo').value = c.repo || '';
   $('#ghBranch').value = c.branch || 'main';
   $('#ghToken').value = '';
+  $('#linkRow').hidden = !gh.ready();
   $('#ghToken').placeholder = gh.ready() ? 'Jeton enregistré ✓ (laisser vide pour le garder)' : 'github_pat_…';
   $('#ghSyncNow').hidden = !gh.ready();
   $('#ghForget').hidden = !gh.ready();
@@ -1612,6 +1613,7 @@ function bindUI() {
     if (w === 'sheet') closeSheet();
     else if (w === 'rank') closeRank();
     else if (w === 'lightbox') closeLightbox();
+    else if (w === 'relier') closeLink();
     else $('#' + w).hidden = true;
   }));
   $('#rankTabs').addEventListener('click', e => {
@@ -1659,6 +1661,7 @@ function bindUI() {
     if (e.key !== 'Escape') return;
     if (!$('#confirm').hidden) return $('#confirmNo').click();
     if (!$('#install').hidden) return void ($('#install').hidden = true);
+    if (!$('#relier').hidden) return closeLink();
     if (!$('#settings').hidden) return void ($('#settings').hidden = true);
     if (state.relocating) return stopRelocate();
     if (state.sheet) return closeSheet();
@@ -1701,12 +1704,11 @@ function renderInstall() {
       ${step('check', 'Confirme. L’icône Fabulous apparaît avec tes applis.')}
     </ol>${isInApp() ? '<p class="hint">Tu es dans une autre appli : ouvre d’abord ce lien dans Chrome.</p>' : ''}`;
   } else {
-    steps = `<ol class="install__steps">
-      ${step('phone', 'Ouvre ce lien sur ton téléphone (scanne le QR code « Ajouter à mon téléphone »).')}
-      ${step('addHome', 'Sur ordinateur, Chrome et Edge proposent aussi l’icône d’installation au bout de la barre d’adresse.')}
-    </ol>`;
+    steps = `<div class="qrbox qrbox--small" id="installQr"></div>
+    <p class="install__or">scanne avec l’appareil photo de ton téléphone : le guide s’ouvrira dessus</p>`;
   }
   body.innerHTML = oneTap + steps;
+  if ($('#installQr')) drawQr($('#installQr'), installUrl());
   const b = $('#installNow');
   if (b) b.addEventListener('click', async () => {
     const evt = installEvt;
@@ -1717,6 +1719,32 @@ function renderInstall() {
     else renderInstall();
   });
 }
+
+// QR codes dessinés sur place (bibliothèque chargée seulement quand il en faut un)
+let qrLib = null;
+const loadQr = () => qrLib || (qrLib = new Promise((ok, ko) => {
+  const sc = document.createElement('script');
+  sc.src = 'qrcode.js?v=7';
+  sc.onload = () => ok(window.qrcode);
+  sc.onerror = () => { qrLib = null; ko(new Error('qrcode.js')); };
+  document.head.appendChild(sc);
+}));
+async function drawQr(el, text) {
+  el.innerHTML = '<p class="hint" style="text-align:center">…</p>';
+  try {
+    const qrcode = await loadQr();
+    const q = qrcode(0, 'M');
+    q.addData(text);
+    q.make();
+    const n = q.getModuleCount(), m = 3, size = n + m * 2;
+    let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
+    el.innerHTML = `<svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="${size}" height="${size}" fill="#fffaf2"/><path d="${d}" fill="#221b17"/></svg>`;
+  } catch (e) {
+    el.innerHTML = '<p class="hint" style="text-align:center">Impossible d’afficher le QR code.</p>';
+  }
+}
+const installUrl = () => `${location.origin}${location.pathname}?installer`;
 
 function openInstall() {
   $('#settings').hidden = true;
@@ -1739,6 +1767,26 @@ function initInstall() {
     toast('Fabulous est sur ton écran d’accueil ★', 4000);
   });
   $('#btnInstall').addEventListener('click', openInstall);
+  $('#btnLink').addEventListener('click', openLink);
+  $('#btnCopyToken').addEventListener('click', copyToken);
+  $('#relier').addEventListener('click', e => { if (e.target.id === 'relier') closeLink(); });
+  // Petit bouton discret en bas à gauche de la carte
+  if (!isStandalone()) {
+    const Ctl = L.Control.extend({
+      options: { position: 'bottomleft' },
+      onAdd() {
+        const b = L.DomUtil.create('button', 'install-chip');
+        b.type = 'button';
+        b.title = 'Mettre Fabulous sur mon téléphone';
+        b.setAttribute('aria-label', b.title);
+        b.innerHTML = ico('phone');
+        L.DomEvent.disableClickPropagation(b);
+        L.DomEvent.on(b, 'click', openInstall);
+        return b;
+      },
+    });
+    new Ctl().addTo(map);
+  }
   $('#installBody').addEventListener('click', e => { if (e.target.closest('[data-close-install]')) $('#install').hidden = true; });
   $('#install').addEventListener('click', e => { if (e.target.id === 'install') $('#install').hidden = true; });
   // Lien du QR code « Ajouter à mon téléphone » : …/?installer
@@ -1751,10 +1799,71 @@ function initInstall() {
   }
 }
 
+// ---------- Relier un autre appareil ----------
+const b64url = str => b64encode(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64url = s => b64decode(s.replace(/-/g, '+').replace(/_/g, '/'));
+const BRIDGE = 'fabgh';
+const bridgePath = () => location.pathname.replace(/[^/]*$/, '');
+function setBridge(cfg) { // l'icône de l'écran d'accueil (iPhone) récupère les cookies de Safari, pas son stockage
+  if (location.protocol !== 'https:') return;
+  document.cookie = `${BRIDGE}=${b64url(JSON.stringify(cfg))}; Max-Age=3600; Path=${bridgePath()}; Secure; SameSite=Strict`;
+}
+function clearBridge() { document.cookie = `${BRIDGE}=; Max-Age=0; Path=${bridgePath()}; Secure; SameSite=Strict`; }
+function readBridge() {
+  const m = document.cookie.match(new RegExp(`(?:^|; )${BRIDGE}=([\\w-]+)`));
+  if (!m) return null;
+  try { return JSON.parse(unb64url(m[1])); } catch { return null; }
+}
+
+function openLink() {
+  const c = gh.cfg();
+  if (!gh.ready()) return toast('Relie d’abord cet appareil à GitHub');
+  $('#settings').hidden = true;
+  const payload = b64url(JSON.stringify({ o: c.owner, r: c.repo, b: c.branch || 'main', t: c.token }));
+  drawQr($('#relierQr'), `${location.origin}${location.pathname}#relier=${payload}`);
+  $('#relier').hidden = false;
+}
+function closeLink() {
+  $('#relier').hidden = true;
+  $('#relierQr').innerHTML = ''; // le code ne reste pas affiché
+}
+async function copyToken() {
+  const c = gh.cfg();
+  if (!c || !c.token) return;
+  try { await navigator.clipboard.writeText(c.token); toast('Jeton copié ★'); }
+  catch { toast('Copie impossible sur ce navigateur'); }
+}
+
+/* Arrivée par le QR code « Relier mon téléphone » (…#relier=…) ou dans l'icône juste installée. */
+function adoptLink() {
+  const m = location.hash.match(/^#relier=([\w-]+)/);
+  if (m) {
+    history.replaceState(null, '', location.pathname + location.search);
+    try {
+      const c = JSON.parse(unb64url(m[1]));
+      if (!c.t || !c.o || !c.r) throw new Error('incomplet');
+      const cfg = { owner: c.o, repo: c.r, branch: c.b || 'main', token: c.t };
+      lsSet(LS.gh, cfg);
+      if (!isStandalone()) setBridge(cfg);
+      return 'linked';
+    } catch (e) {
+      console.warn(e);
+      return 'bad';
+    }
+  }
+  const bridged = readBridge();
+  if (bridged) {
+    if (!gh.ready() && bridged.token) { lsSet(LS.gh, bridged); clearBridge(); return 'linked'; }
+    if (isStandalone()) clearBridge();
+  }
+  return null;
+}
+
 // ---------- Démarrage ----------
 async function boot() {
   initMap();
   bindUI();
+  const link = adoptLink();
   initInstall();
   const local = lsGet(LS.data, null);
   const pending = lsGet(LS.pending, false);
@@ -1773,6 +1882,11 @@ async function boot() {
     if (pending || lsGet(LS.queue, []).length) push();
     else setSync(remote ? 'ok' : 'error', remote ? '' : 'lecture impossible');
   } else setSync(pending ? 'local' : 'idle');
+
+  if (link === 'linked') {
+    toast('Appareil relié à GitHub ★ tes ajouts seront enregistrés', 4500);
+    if (!isStandalone() && (isIOS() || isAndroid()) && $('#install').hidden) openInstall();
+  } else if (link === 'bad') toast('Ce code de liaison est illisible : réaffiche-le sur l’ordi', 5000);
 
   const id = decodeURIComponent(location.hash.slice(1));
   if (id && getPlace(id)) openPlace(id);

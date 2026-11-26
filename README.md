@@ -14,7 +14,8 @@ Ne remplace pas `lieux.json` par une ancienne copie : c'est là que sont enregis
 
 - Lien direct : <https://luchau27.github.io/lesptitesadresses/>
 - Lien qui ouvre le guide « Ajouter à l'écran d'accueil » : <https://luchau27.github.io/lesptitesadresses/?installer>
-  (c'est ce lien qui est dans le QR code « Ajouter à mon téléphone »). Le guide est aussi dans le nuage › « Sur mon écran d'accueil ».
+  (c'est ce lien qui est dans le QR code « Ajouter à mon téléphone »). Le guide s'ouvre aussi avec le petit bouton téléphone en bas à gauche de la carte, ou dans le nuage › « Sur mon écran d'accueil ».
+- Pour qu'un téléphone puisse lui aussi enregistrer (ajouts, photos) : sur l'ordi déjà relié, nuage › « Relier mon téléphone », puis scanne le code affiché. Ce code contient le jeton : il n'est jamais imprimé ni enregistré, et disparaît quand on ferme la fenêtre. Sur iPhone, ajoute Fabulous à l'écran d'accueil dans l'heure qui suit : la liaison passe dans l'icône.
 - Sur Android avec Chrome, un bouton « Installer Fabulous » apparaît dans le guide dès que Chrome l'autorise (après un premier passage d'une trentaine de secondes sur le site). Sur iPhone, Apple impose de passer par le bouton Partager : le guide montre les trois gestes.
 - `sw.js` permet l'installation et garde une copie du site pour l'ouvrir sans connexion (le fond de carte, lui, a besoin d'internet).
 

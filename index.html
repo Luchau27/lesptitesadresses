@@ -6,8 +6,8 @@
   <title>Fabulous · les p'tites adresses</title>
   <meta name="description" content="Nos restos et nos glaciers préférés, notés sur 100.">
   <meta name="theme-color" content="#c9356b">
-  <link rel="icon" href="icon.svg?v=6" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icon-180.png?v=6">
+  <link rel="icon" href="icon.svg?v=7" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png?v=7">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="preload" href="bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="leaflet.css">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <div id="map" class="map" aria-label="Carte des adresses"></div>
@@ -90,6 +90,10 @@
         <label class="field"><span>Branche</span><input id="ghBranch" autocomplete="off" spellcheck="false" placeholder="main"></label>
         <label class="field"><span>Jeton</span><input id="ghToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
       </div>
+      <div class="row" id="linkRow" hidden>
+        <button class="btn btn--small btn--gold" id="btnLink" type="button" data-ico="phone">Relier mon téléphone</button>
+        <span class="muted small">pour ajouter des lieux et des photos depuis le téléphone aussi</span>
+      </div>
       <p class="muted small">Le jeton se crée sur <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com › Fine-grained token</a> : accès à ce seul dépôt, permission « Contents » en lecture et écriture. Il reste sur cet appareil.</p>
       <div class="row">
         <button class="btn btn--primary" id="ghSave">Tester et enregistrer</button>
@@ -109,10 +113,23 @@
   <div class="modal" id="install" hidden>
     <div class="modal__card modal__card--install" role="dialog" aria-modal="true" aria-labelledby="installTitle">
       <button class="close-btn" data-close="install" aria-label="Fermer" data-ico="x"></button>
-      <img class="install__icon" src="icon-180.png?v=6" alt="" width="72" height="72">
+      <img class="install__icon" src="icon-180.png?v=7" alt="" width="72" height="72">
       <h2 id="installTitle" class="title">Fabulous sur ton téléphone</h2>
       <p class="lead">Une icône avec tes applis, et la carte s’ouvre en plein écran.</p>
       <div id="installBody"></div>
+    </div>
+  </div>
+
+  <!-- Relier un autre appareil -->
+  <div class="modal" id="relier" hidden>
+    <div class="modal__card modal__card--install" role="dialog" aria-modal="true" aria-labelledby="relierTitle">
+      <button class="close-btn" data-close="relier" aria-label="Fermer" data-ico="x"></button>
+      <h2 id="relierTitle" class="title">Relier mon téléphone</h2>
+      <p class="lead">Scanne ce code avec l’appareil photo du téléphone : il pourra lui aussi enregistrer tes ajouts et tes photos.</p>
+      <div class="qrbox" id="relierQr"></div>
+      <p class="warn">Ce code contient ton jeton GitHub : ne le partage pas et ne le prends pas en photo.</p>
+      <p class="muted small">Sur iPhone, ajoute Fabulous à l’écran d’accueil juste après avoir scanné (le guide s’ouvre tout seul) : la liaison suit dans l’icône. Si le nuage de l’icône reste sans pastille verte, copie le jeton ici et colle-le dans son nuage.</p>
+      <div class="row"><button class="btn btn--small" id="btnCopyToken" type="button">Copier le jeton</button></div>
     </div>
   </div>
 
@@ -139,6 +156,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="leaflet.js"></script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

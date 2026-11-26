@@ -1,9 +1,9 @@
 /* Fabulous : permet d'installer le site comme une appli et de l'ouvrir hors connexion.
    Toujours le réseau d'abord (les mises à jour arrivent tout de suite), la copie locale seulement sans connexion. */
-const CACHE = 'fabulous-v6';
+const CACHE = 'fabulous-v7';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'leaflet.css', 'leaflet.js', 'lieux.json', 'manifest.webmanifest',
-  'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png',
+  'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'qrcode.js',
   'bebas-neue-latin-400-normal.woff2', 'caveat-latin-wght-normal.woff2',
   'barlow-latin-400-normal.woff2', 'barlow-latin-500-normal.woff2', 'barlow-latin-600-normal.woff2', 'barlow-latin-700-normal.woff2',
 ];
